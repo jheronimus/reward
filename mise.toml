@@ -1,0 +1,3 @@
+[tools]
+golangci-lint = "latest"
+cmake = "latest"

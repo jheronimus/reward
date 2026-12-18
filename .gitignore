@@ -1,0 +1,20 @@
+.DS_Store
+__pycache__/
+*.pyc
+
+# Binaries
+/reward
+
+# Task runner cache
+.task/
+
+# Scratch artifacts
+scratch/
+/screenshots/
+tests/out/
+
+# Scraped Award BIOS corpus (ROM binaries + download cache)
+/award/
+/award_restore/
+ar_scratch/
+/Award Modular BIOS 1999/

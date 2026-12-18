@@ -1,0 +1,51 @@
+version: '3'
+
+tasks:
+  build:native:
+    desc: Build native liblha.a static library
+    status:
+      - test -f native/lha/src/liblha.a
+    cmds:
+      - |
+        if [ ! -f "native/lha/src/liblha.a" ]; then
+          echo "==> Building native LHA library..."
+          (cd native/lha && autoreconf -fi && ./configure && make && cd src && rm -f liblha.a && ar rcs liblha.a append.o bitio.o crcio.o dhuf.o extract.o header.o huf.o indicator.o larc.o lhadd.o lhext.o lhlist.o maketbl.o maketree.o patmatch.o shuf.o slide.o util.o getopt_long.o pm2.o pm2hist.o pm2tree.o support_utf8.o)
+        fi
+
+  build:
+    desc: Build reward binary
+    deps:
+      - build:native
+    sources:
+      - "*.go"
+      - internal/**/*.go
+    generates:
+      - reward
+    cmds:
+      - go build -o reward .
+
+  install:
+    desc: Install reward binary to $GOPATH/bin
+    deps:
+      - build:native
+    cmds:
+      - go install .
+
+  test:
+    desc: Run all Go unit and parity tests
+    deps:
+      - build:native
+    cmds:
+      - go test -v ./...
+
+  lint:
+    desc: Run linters
+    cmds:
+      - golangci-lint run ./...
+
+  run:
+    desc: Run reward with arguments
+    deps:
+      - build:native
+    cmds:
+      - go run . {{.CLI_ARGS}}
