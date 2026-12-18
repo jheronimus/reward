@@ -1,4 +1,4 @@
-package lha
+package reward
 
 /*
 #cgo CFLAGS: -I../native/lha/src -I../native/lha -DHAVE_CONFIG_H

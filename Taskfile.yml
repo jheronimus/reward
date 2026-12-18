@@ -18,9 +18,9 @@ tasks:
       - build:native
     sources:
       - "*.go"
-      - "rom/**/*.go"
-      - "lha/**/*.go"
-      - "tui/**/*.go"
+      - "src/**/*.go"
+      - "src/*.c"
+      - "src/*.h"
     generates:
       - reward
     cmds:

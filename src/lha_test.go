@@ -1,4 +1,4 @@
-package lha
+package reward
 
 import (
 	"bytes"

@@ -1,4 +1,4 @@
-package tui
+package reward
 
 import "github.com/charmbracelet/lipgloss"
 

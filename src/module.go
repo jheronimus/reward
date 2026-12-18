@@ -1,12 +1,10 @@
-package rom
+package reward
 
 import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
 	"strings"
-
-	"reward/lha"
 )
 
 // Module represents an Award LHA Level 1 module inside the BIOS image.
@@ -132,7 +130,7 @@ func BuildAwardLevel1Header(name string, origSize, compSize int, loadOffset, loa
 
 // CompressModule compresses raw decompressed data and builds its full Award LZH stream.
 func CompressModule(name string, rawData []byte, loadOffset, loadSegment uint16) (*Module, error) {
-	compData, crc16, err := lha.CompressLH5(rawData)
+	compData, crc16, err := CompressLH5(rawData)
 	if err != nil {
 		return nil, fmt.Errorf("compressing module %s: %w", name, err)
 	}

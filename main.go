@@ -4,8 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"reward/rom"
-	"reward/tui"
+	"reward/src"
 )
 
 func main() {
@@ -18,13 +17,13 @@ Usage:
 	}
 
 	romPath := os.Args[1]
-	r, err := rom.Open(romPath)
+	r, err := reward.Open(romPath)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error loading ROM: %v\n", err)
 		os.Exit(1)
 	}
 
-	if err := tui.Run(r, romPath); err != nil {
+	if err := reward.Run(r, romPath); err != nil {
 		fmt.Fprintf(os.Stderr, "TUI error: %v\n", err)
 		os.Exit(1)
 	}

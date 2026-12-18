@@ -1,4 +1,4 @@
-package rom
+package reward
 
 import (
 	"bytes"
@@ -7,8 +7,6 @@ import (
 	"os"
 	"regexp"
 	"strings"
-
-	"reward/lha"
 )
 
 var (
@@ -143,7 +141,7 @@ func scanLHAModules(rawData []byte) ([]*Module, *Module, int) {
 		fullHdrLen := mod.HeaderSize + 2
 		pos = headerStart + fullHdrLen + mod.CompressedSize
 
-		decomp, _, err := lha.DecompressLH5(mod.CompressedData, mod.OriginalSize)
+		decomp, _, err := DecompressLH5(mod.CompressedData, mod.OriginalSize)
 		if err == nil {
 			mod.Decompressed = decomp
 		}

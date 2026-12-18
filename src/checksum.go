@@ -1,4 +1,4 @@
-package rom
+package reward
 
 // Checksum8 computes the 8-bit sum modulo 256 of the given slice.
 func Checksum8(data []byte) byte {

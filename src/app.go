@@ -1,4 +1,4 @@
-package tui
+package reward
 
 import (
 	"fmt"
@@ -9,8 +9,6 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 	"golang.org/x/term"
-
-	"reward/rom"
 )
 
 type ViewMode int
@@ -37,8 +35,8 @@ type TopMenuItem struct {
 }
 
 type Model struct {
-	rom             *rom.ROM
-	table           *rom.Table
+	rom             *ROM
+	table           *Table
 	romPath         string
 	viewMode        ViewMode
 	modalMode       ModalMode
@@ -49,8 +47,8 @@ type Model struct {
 	statusMsg       string
 	width           int
 	height          int
-	initialDefaults map[*rom.Setting]uint16
-	oldDefaults     map[*rom.Setting]uint16
+	initialDefaults map[*Setting]uint16
+	oldDefaults     map[*Setting]uint16
 
 	// WYSIWYG Submenu State
 	gridCol        int
@@ -60,13 +58,13 @@ type Model struct {
 	hiddenIdx      int
 	hiddenTop      int
 	isMoving       bool
-	movingItem     *rom.Setting
+	movingItem     *Setting
 	movingOrigX    byte
 	movingOrigY    byte
 }
 
 // NewModel initializes a Bubble Tea TUI model with the given ROM and dimensions.
-func NewModel(r *rom.ROM, romPath string, initialWidth, initialHeight int) Model {
+func NewModel(r *ROM, romPath string, initialWidth, initialHeight int) Model {
 	if initialWidth <= 0 {
 		initialWidth = 80
 	}
@@ -74,7 +72,7 @@ func NewModel(r *rom.ROM, romPath string, initialWidth, initialHeight int) Model
 		initialHeight = 25
 	}
 
-	initDefaults := make(map[*rom.Setting]uint16)
+	initDefaults := make(map[*Setting]uint16)
 	if r != nil && r.Table != nil {
 		for _, it := range r.Items() {
 			initDefaults[it] = it.SetupDefault
@@ -95,7 +93,7 @@ func NewModel(r *rom.ROM, romPath string, initialWidth, initialHeight int) Model
 		width:           initialWidth,
 		height:          initialHeight,
 		initialDefaults: initDefaults,
-		oldDefaults:     make(map[*rom.Setting]uint16),
+		oldDefaults:     make(map[*Setting]uint16),
 	}
 	m.updateDimensions()
 	return m
@@ -109,7 +107,7 @@ func (m Model) Run() error {
 }
 
 // Run starts the interactive TUI program for the given ROM.
-func Run(r *rom.ROM, romPath string) error {
+func Run(r *ROM, romPath string) error {
 	w, h, err := term.GetSize(int(os.Stdout.Fd()))
 	if err != nil || w <= 0 || h <= 0 {
 		w, h = 80, 25
@@ -118,12 +116,12 @@ func Run(r *rom.ROM, romPath string) error {
 }
 
 // clusters returns the list of setup menu categories present in the table.
-func (m *Model) clusters() []rom.Menu {
+func (m *Model) clusters() []Menu {
 	if m.table != nil && len(m.table.Menus) > 0 {
 		return m.table.Menus
 	}
 	if m.table != nil && len(m.table.Items) > 0 {
-		return []rom.Menu{
+		return []Menu{
 			{Name: "Setup Items", Items: m.table.Items},
 		}
 	}
@@ -251,7 +249,7 @@ func (m *Model) currentTopItem() *TopMenuItem {
 }
 
 // currentItems returns all settings belonging to the active submenu tab.
-func (m *Model) currentItems() []*rom.Setting {
+func (m *Model) currentItems() []*Setting {
 	cls := m.clusters()
 	if len(cls) == 0 {
 		return nil
@@ -263,7 +261,7 @@ func (m *Model) currentItems() []*rom.Setting {
 }
 
 // splitCurrentItems partitions the active menu's settings into visible items and hidden drawer items.
-func (m *Model) splitCurrentItems() (visible, hidden []*rom.Setting) {
+func (m *Model) splitCurrentItems() (visible, hidden []*Setting) {
 	for _, it := range m.currentItems() {
 		if it.IsHidden() {
 			hidden = append(hidden, it)
@@ -275,7 +273,7 @@ func (m *Model) splitCurrentItems() (visible, hidden []*rom.Setting) {
 }
 
 // gridItemAt returns the visible setup item located at the specified screen grid coordinate.
-func (m *Model) gridItemAt(col, row int) *rom.Setting {
+func (m *Model) gridItemAt(col, row int) *Setting {
 	vis, _ := m.splitCurrentItems()
 	expectedY := byte(4 + row)
 
@@ -292,7 +290,7 @@ func (m *Model) gridItemAt(col, row int) *rom.Setting {
 }
 
 // currentFocusedItem returns the currently active setting in either the grid or hidden drawer.
-func (m *Model) currentFocusedItem() *rom.Setting {
+func (m *Model) currentFocusedItem() *Setting {
 	if m.isMoving && m.movingItem != nil {
 		return m.movingItem
 	}
@@ -346,7 +344,7 @@ func (m *Model) enterSubmenu(clusterIdx int) {
 // snapshotOldValues captures the current submenu settings state for F5 restoration.
 func (m *Model) snapshotOldValues() {
 	if m.oldDefaults == nil {
-		m.oldDefaults = make(map[*rom.Setting]uint16)
+		m.oldDefaults = make(map[*Setting]uint16)
 	}
 	items := m.currentItems()
 	for _, it := range items {
@@ -673,7 +671,7 @@ func (m Model) handleSubmenuKey(key string) (Model, tea.Cmd) {
 }
 
 // restoreDefaults applies a map of preset values to current menu settings.
-func (m *Model) restoreDefaults(defMap map[*rom.Setting]uint16, status string) {
+func (m *Model) restoreDefaults(defMap map[*Setting]uint16, status string) {
 	for _, it := range m.currentItems() {
 		if val, ok := defMap[it]; ok {
 			it.SetupDefault = val
@@ -732,7 +730,7 @@ func (m *Model) unhideCurrentDrawerItem() {
 		return
 	}
 	it := hidden[m.hiddenIdx]
-	newX, newY, ok := rom.FindNearestEmptySlot(it, m.currentItems())
+	newX, newY, ok := FindNearestEmptySlot(it, m.currentItems())
 	if !ok {
 		m.statusMsg = fmt.Sprintf("Cannot unhide %q: screen grid is full (34/34 slots occupied)", it.CleanPrompt())
 		return
@@ -954,7 +952,7 @@ func colToX(col int) byte {
 }
 
 // renderGridCell formats a single setting row or empty slot within a submenu column.
-func (m Model) renderGridCell(it *rom.Setting, col, row, colWidth int) string {
+func (m Model) renderGridCell(it *Setting, col, row, colWidth int) string {
 	isFocused := (!m.inHiddenDrawer && m.gridCol == col && m.gridRow == row)
 	isMovingThis := (m.isMoving && it != nil && it == m.movingItem)
 
