@@ -55,7 +55,6 @@ func Open(path string) (*ROM, error) {
 	return Parse(data)
 }
 
-
 // Parse parses raw ROM bytes into an Award ROM model and reads setup settings.
 func Parse(data []byte) (*ROM, error) {
 	if err := validateROMSize(len(data)); err != nil {

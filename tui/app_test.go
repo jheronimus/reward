@@ -375,4 +375,3 @@ func TestModalDialogBorderPreservation(t *testing.T) {
 			hasTopBorder, hasBottomBorder, hasSideBorder)
 	}
 }
-

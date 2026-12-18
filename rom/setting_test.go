@@ -217,30 +217,6 @@ func TestFindNearestEmptySlot(t *testing.T) {
 	}
 }
 
-func TestParseSlot(t *testing.T) {
-	cases := []struct {
-		input string
-		wantX byte
-		wantY byte
-		wantOK bool
-	}{
-		{"2,4", 2, 4, true},
-		{"(2,4)", 2, 4, true},
-		{"42, 10", 42, 10, true},
-		{"(42, 10)", 42, 10, true},
-		{"invalid", 0, 0, false},
-		{"2", 0, 0, false},
-		{"2,4,6", 0, 0, false},
-	}
-
-	for _, tc := range cases {
-		x, y, ok := ParseSlot(tc.input)
-		if ok != tc.wantOK || (ok && (x != tc.wantX || y != tc.wantY)) {
-			t.Errorf("ParseSlot(%q) = (%d, %d, %v), want (%d, %d, %v)", tc.input, x, y, ok, tc.wantX, tc.wantY, tc.wantOK)
-		}
-	}
-}
-
 func TestTableMoveItem(t *testing.T) {
 	itA := &Setting{Prompt: "Item A", MenuName: "Menu 1", X: 2, Y: 4}
 	itB := &Setting{Prompt: "Item B", MenuName: "Menu 1", X: 42, Y: 4}

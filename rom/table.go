@@ -79,7 +79,6 @@ func (t *Table) MoveItem(it *Setting, targetX, targetY byte) *Setting {
 	return occupant
 }
 
-
 // Apply writes modified ItemStat, coordinates, and Default values back to the raw system BIOS buffer.
 func (t *Table) Apply(sysBytes []byte) {
 	for _, it := range t.Items {

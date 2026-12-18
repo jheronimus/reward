@@ -36,4 +36,3 @@ func RecalculateFSegmentChecksum(sysBytes []byte) {
 	}
 	fSeg[lastIdx] = byte(0x100 - int(sum))
 }
-

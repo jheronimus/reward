@@ -18,29 +18,29 @@ var (
 
 	// Top-level Menu Styles
 	styleMainMenuBox = lipgloss.NewStyle().
-			Border(lipgloss.DoubleBorder()).
-			BorderForeground(colorAwardYellow).
-			BorderBackground(colorAwardBlue).
-			Background(colorAwardBlue)
+				Border(lipgloss.DoubleBorder()).
+				BorderForeground(colorAwardYellow).
+				BorderBackground(colorAwardBlue).
+				Background(colorAwardBlue)
 
 	styleSelectedMenuItem = lipgloss.NewStyle().
-			Background(colorAwardBgRed).
-			Foreground(colorAwardWhite).
-			Bold(true)
+				Background(colorAwardBgRed).
+				Foreground(colorAwardWhite).
+				Bold(true)
 
 	styleNormalMenuItem = lipgloss.NewStyle().
-			Background(colorAwardBlue).
-			Foreground(colorAwardYellow).
-			Bold(true)
+				Background(colorAwardBlue).
+				Foreground(colorAwardYellow).
+				Bold(true)
 
 	styleMenuKeyLabel = lipgloss.NewStyle().
-			Background(colorAwardBlue).
-			Foreground(colorAwardWhite).
-			Bold(true)
+				Background(colorAwardBlue).
+				Foreground(colorAwardWhite).
+				Bold(true)
 
 	styleMenuKeyDesc = lipgloss.NewStyle().
-			Background(colorAwardBlue).
-			Foreground(colorAwardWhite)
+				Background(colorAwardBlue).
+				Foreground(colorAwardWhite)
 
 	styleMenuSep = lipgloss.NewStyle().
 			Background(colorAwardBlue).
@@ -53,23 +53,23 @@ var (
 			Align(lipgloss.Center)
 
 	styleSelectedRow = lipgloss.NewStyle().
-			Background(colorAwardCyan).
-			Foreground(colorAwardDark).
-			Bold(true)
+				Background(colorAwardCyan).
+				Foreground(colorAwardDark).
+				Bold(true)
 
 	styleNormalRow = lipgloss.NewStyle().
 			Background(colorAwardBlue).
 			Foreground(colorAwardWhite)
 
 	styleTableHeader = lipgloss.NewStyle().
-			Background(colorAwardBlue).
-			Foreground(colorAwardYellow).
-			Bold(true)
+				Background(colorAwardBlue).
+				Foreground(colorAwardYellow).
+				Bold(true)
 
 	styleHiddenBadge = lipgloss.NewStyle().
-			Background(colorAwardBlue).
-			Foreground(colorAwardRed).
-			Bold(true)
+				Background(colorAwardBlue).
+				Foreground(colorAwardRed).
+				Bold(true)
 
 	// Modal Confirmation Dialog Styles
 	styleModalBox = lipgloss.NewStyle().

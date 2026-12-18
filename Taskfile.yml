@@ -18,7 +18,9 @@ tasks:
       - build:native
     sources:
       - "*.go"
-      - internal/**/*.go
+      - "rom/**/*.go"
+      - "lha/**/*.go"
+      - "tui/**/*.go"
     generates:
       - reward
     cmds:
@@ -49,3 +51,14 @@ tasks:
       - build:native
     cmds:
       - go run . {{.CLI_ARGS}}
+
+  validate:
+    desc: Validate Go code (formatting, vet, build, tests, linters)
+    deps:
+      - build:native
+    cmds:
+      - test -z "$(gofmt -s -l .)" || (echo "Unformatted Go files:" && gofmt -s -l . && exit 1)
+      - go vet ./...
+      - CGO_ENABLED=1 go build ./...
+      - go test -race ./...
+      - golangci-lint run ./...

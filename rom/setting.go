@@ -489,20 +489,3 @@ func FindNearestEmptySlot(target *Setting, menuItems []*Setting) (byte, byte, bo
 
 	return 0, 0, false
 }
-
-// ParseSlot parses slot coordinates formatted like "2,4", "(2,4)", "42, 5", or "(42, 5)".
-func ParseSlot(s string) (byte, byte, bool) {
-	clean := strings.TrimSpace(s)
-	clean = strings.TrimPrefix(clean, "(")
-	clean = strings.TrimSuffix(clean, ")")
-	parts := strings.Split(clean, ",")
-	if len(parts) != 2 {
-		return 0, 0, false
-	}
-	x, err1 := strconv.Atoi(strings.TrimSpace(parts[0]))
-	y, err2 := strconv.Atoi(strings.TrimSpace(parts[1]))
-	if err1 != nil || err2 != nil || x < 0 || x > 255 || y < 0 || y > 255 {
-		return 0, 0, false
-	}
-	return byte(x), byte(y), true
-}

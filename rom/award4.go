@@ -376,4 +376,3 @@ func addClusterToTable(table *Table, menuName string, clusterItems []*Setting) {
 	})
 	table.Items = append(table.Items, clusterItems...)
 }
-
