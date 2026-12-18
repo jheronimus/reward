@@ -1,0 +1,128 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: darwin-arm64
+            runner: macos-14
+            goos: darwin
+            goarch: arm64
+            ext: tar.gz
+          - name: darwin-amd64
+            runner: macos-13
+            goos: darwin
+            goarch: amd64
+            ext: tar.gz
+          - name: linux-amd64
+            runner: ubuntu-24.04
+            goos: linux
+            goarch: amd64
+            ext: tar.gz
+          - name: linux-arm64
+            runner: ubuntu-24.04-arm
+            goos: linux
+            goarch: arm64
+            ext: tar.gz
+          - name: windows-amd64
+            runner: windows-2022
+            goos: windows
+            goarch: amd64
+            ext: zip
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Install autotools (macOS)
+        if: runner.os == 'macOS'
+        run: brew install autoconf automake libtool
+
+      - name: Install autotools (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y autoconf automake libtool
+
+      - name: Build liblha (macOS/Linux)
+        if: runner.os != 'Windows'
+        run: native/lha/build.sh
+
+      - name: Install MSYS2 (Windows)
+        if: runner.os == 'Windows'
+        run: choco install msys2 -y
+
+      - name: Build liblha (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $bash = "C:\tools\msys64\usr\bin\bash.exe"
+          $drive = $env:GITHUB_WORKSPACE.Substring(0,1).ToLower()
+          $path = $env:GITHUB_WORKSPACE.Substring(3) -replace '\\','/'
+          $ws = "/$drive$path"
+          & $bash -lc "export MSYSTEM=MINGW64; pacman -S --needed --noconfirm make mingw-w64-x86_64-toolchain autoconf automake libtool"
+          & $bash -lc "export MSYSTEM=MINGW64; cd $ws/native/lha && ./build.sh"
+          "C:\tools\msys64\mingw64\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Build reward
+        shell: bash
+        run: |
+          EXT=""
+          [ "${{ matrix.goos }}" = "windows" ] && EXT=".exe"
+          CGO_ENABLED=1 GOOS=${{ matrix.goos }} GOARCH=${{ matrix.goarch }} \
+            go build -trimpath -ldflags="-s -w" -o "reward${EXT}" .
+
+      - name: Package archive
+        shell: bash
+        run: |
+          NAME="reward_${{ matrix.goos }}_${{ matrix.goarch }}"
+          mkdir -p "dist/${NAME}"
+          EXT=""
+          [ "${{ matrix.goos }}" = "windows" ] && EXT=".exe"
+          cp "reward${EXT}" "dist/${NAME}/reward${EXT}"
+          cp README.md install.sh install.ps1 "dist/${NAME}/" 2>/dev/null || true
+          cp LICENSE "dist/${NAME}/" 2>/dev/null || true
+          cd dist/${NAME}
+          if [ "${{ matrix.ext }}" = "zip" ]; then
+            (command -v zip >/dev/null && zip -qr "../${NAME}.zip" . || 7z a "../${NAME}.zip" .)
+          else
+            tar -czf "../${NAME}.tar.gz" .
+          fi
+          cd ..
+          shasum -a 256 "${NAME}.${{ matrix.ext }}" > "${NAME}.sha256" 2>/dev/null || sha256sum "${NAME}.${{ matrix.ext }}" > "${NAME}.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            dist/reward_${{ matrix.goos }}_${{ matrix.goarch }}.${{ matrix.ext }}
+            dist/reward_${{ matrix.goos }}_${{ matrix.goarch }}.sha256
+          if-no-files-found: error
+
+  release:
+    name: publish release
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create release and upload assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ github.ref_name }}" artifacts/* --title "reward ${{ github.ref_name }}" --generate-notes

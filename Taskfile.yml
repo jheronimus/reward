@@ -9,7 +9,7 @@ tasks:
       - |
         if [ ! -f "native/lha/src/liblha.a" ]; then
           echo "==> Building native LHA library..."
-          (cd native/lha && autoreconf -fi && ./configure && make && cd src && rm -f liblha.a && ar rcs liblha.a append.o bitio.o crcio.o dhuf.o extract.o header.o huf.o indicator.o larc.o lhadd.o lhext.o lhlist.o maketbl.o maketree.o patmatch.o shuf.o slide.o util.o getopt_long.o pm2.o pm2hist.o pm2tree.o support_utf8.o)
+          native/lha/build.sh
         fi
 
   build:
